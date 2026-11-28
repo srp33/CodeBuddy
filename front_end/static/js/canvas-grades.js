@@ -127,11 +127,6 @@
           if (i < this.state.step) this._showStep(i);
         });
       }
-      window.addEventListener("click", (event) => {
-        if (event.target === this.modal && !this.state.pushing) {
-          this.close();
-        }
-      });
     }
 
     async open() {

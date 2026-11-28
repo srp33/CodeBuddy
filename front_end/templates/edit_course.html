@@ -348,9 +348,6 @@
         addButton.onclick = openAddModal;
         closeBtn.onclick = closeModal;
         cancelBtn.onclick = closeModal;
-        window.addEventListener("click", function (event) {
-            if (event.target === modal) closeModal();
-        });
 
         nameInput.addEventListener("input", function () {
             var trimmed = nameInput.value.trim();
