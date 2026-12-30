@@ -91,8 +91,14 @@ class ReplyRequestAccommodationHandler(BaseUserHandler):
             if not already_granted:
                 assignment_details = self.content.get_assignment_details(course_basics, assignment_id)
 
+                unlocked_secure_assignment = False
+
                 if request_type == "late_submission":
                     self.content.add_student_late_exception(course_id, assignment_id, student_id)
+
+                    if assignment_details.get("secure_access_code") and not self.content.student_has_secure_assignment_access(course_id, assignment_id, student_id):
+                        self.content.authorize_secure_assignment_access(course_id, assignment_id, student_id)
+                        unlocked_secure_assignment = True
                 else:
                     total_minutes = assignment_details["hour_timer"] * 60 + assignment_details["minute_timer"]
                     extended_minutes = math.ceil(total_minutes * 1.5)
@@ -118,6 +124,8 @@ class ReplyRequestAccommodationHandler(BaseUserHandler):
 
                     if request_type == "late_submission":
                         action_line = f'<p>You may now submit <a href="{assignment_url_escaped}">{assignment_title_escaped}</a> after the original deadline.</p>'
+                        if unlocked_secure_assignment:
+                            action_line += '<p>This secured assignment has also been unlocked for you, so you can open it directly without scanning a QR code or using a secure link.</p>'
                     else:
                         action_line = f'<p>Your time limit for <a href="{assignment_url_escaped}">{assignment_title_escaped}</a> has been extended to time and a half.</p>'
 

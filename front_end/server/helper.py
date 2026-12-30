@@ -599,6 +599,7 @@ def send_email(from_name, from_address, to_name, to_address, smtp_server, smtp_p
     msg["Subject"] = subject
     msg.attach(MIMEText(body, "html"))
 
+    server = None
     try:
         context = ssl.create_default_context()
         server = smtplib.SMTP(smtp_server, smtp_port)
@@ -611,7 +612,11 @@ def send_email(from_name, from_address, to_name, to_address, smtp_server, smtp_p
         logging.error(traceback.format_exc())
         success = False
     finally:
-        server.quit()
+        if server is not None:
+            try:
+                server.quit()
+            except Exception:
+                server.close()
 
     return success
 
